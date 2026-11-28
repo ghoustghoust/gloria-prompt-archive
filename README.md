@@ -172,6 +172,12 @@ How each import was checked is in [docs/MAINTAINING.md](docs/MAINTAINING.md#历�
 - The 光彩跃然 page concept comes from my [CodePen piece](https://codepen.io/seasnakes/pen/oNJgPeP). The triangle logo is a SEASNAKE brand asset and isn't licensed with this repo.
 - Third-party code and fonts: Three.js ([licence](THREE-LICENSE.txt)), Typed.js ([licence](TYPED-LICENSE.txt)) and a Noto Serif SC subset ([licence](NOTO-SERIF-LICENSE.txt)).
 
+## Community
+
+<a href="https://linux.do/"><img src="docs/linux-do.png" width="24" height="24" alt="LINUX DO community icon" align="absmiddle"> <strong>LINUX DO</strong></a>
+
+Thanks to the [LINUX DO](https://linux.do/) community for giving independent developers a place to share open-source projects, and to everyone there who shared prompts and feedback along the way.
+
 ## Star history
 
 <a href="https://www.star-history.com/#seasnakes/gloria-prompt-archive&Date">

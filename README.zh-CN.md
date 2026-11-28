@@ -170,6 +170,12 @@ npm run dev
 - 「光彩跃然」页面的概念来自我的 [CodePen 作品](https://codepen.io/seasnakes/pen/oNJgPeP)。三角字标是 SEASNAKE 的品牌资产，不随仓库授权。
 - 用到的第三方代码和字体：Three.js（[许可](THREE-LICENSE.txt)）、Typed.js（[许可](TYPED-LICENSE.txt)）、Noto Serif SC 子集（[许可](NOTO-SERIF-LICENSE.txt)）。
 
+## 社区致谢
+
+<a href="https://linux.do/"><img src="docs/linux-do.png" width="24" height="24" alt="LINUX DO 社区图标" align="absmiddle"> <strong>LINUX DO</strong></a>
+
+感谢 [LINUX DO](https://linux.do/) 社区给独立开发者留了一块分享开源作品的地方，也谢谢在社区分享提示词、交流灵感的佬友们。
+
 ## Star History
 
 <a href="https://www.star-history.com/#seasnakes/gloria-prompt-archive&Date">
