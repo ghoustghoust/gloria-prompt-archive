@@ -179,18 +179,24 @@ def refresh_media_urls(tokens, token):
     batches = [tokens[start:start + 5] for start in range(0, len(tokens), 5)]
     gate = RateGate()  # Four starts/second, below the documented five QPS cap.
     started = time.monotonic()
+    extra = json.dumps({'bitablePerm': {'tableId': TABLE}})
 
     def fetch(batch):
-        data = request(MEDIA_URL_PATH, token,
-                       params={'file_tokens': batch, 'extra': json.dumps({'bitablePerm': {'tableId': TABLE}})},
-                       gate=gate)['data']
-        urls = {item['file_token']: item['tmp_download_url']
-                for item in data.get('tmp_download_urls', [])
-                if item.get('file_token') in batch and isinstance(item.get('tmp_download_url'), str)
-                and item['tmp_download_url'].startswith('https://')}
-        if any(t not in urls for t in batch):
-            raise RuntimeError('Missing media URL; previous deployment retained')
-        return urls
+        urls = {}
+        missing = batch
+        for delay in (0, 1, 2, 4):
+            if delay:
+                time.sleep(delay)
+            # Feishu can return a successful response with only some of the URLs.
+            data = request(MEDIA_URL_PATH, token, params={'file_tokens': missing, 'extra': extra}, gate=gate)['data']
+            urls.update({item['file_token']: item['tmp_download_url']
+                         for item in data.get('tmp_download_urls', [])
+                         if item.get('file_token') in missing and isinstance(item.get('tmp_download_url'), str)
+                         and item['tmp_download_url'].startswith('https://')})
+            missing = [file_token for file_token in missing if file_token not in urls]
+            if not missing:
+                return urls
+        raise RuntimeError(f'Missing media URL for {len(missing)} of {len(batch)} attachments after 4 attempts; previous deployment retained')
 
     urls = {}
     print(f'Refreshing {len(tokens)} media links in {len(batches)} batches; four workers, at most four requests/second.', flush=True)
