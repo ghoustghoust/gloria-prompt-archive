@@ -116,9 +116,28 @@ class MediaRefreshTests(unittest.TestCase):
         self.assertEqual(result['22'], 'https://example.com/22')
 
     def test_missing_or_invalid_link_blocks_publication(self):
-        with patch.object(sync, 'request', return_value={'data': {'tmp_download_urls': [{'file_token': 'a', 'tmp_download_url': 'http://example.com/a'}]}}):
-            with self.assertRaisesRegex(RuntimeError, 'Missing media URL'):
+        invalid = {'file_token': 'a', 'tmp_download_url': 'http://example.com/a'}
+        with patch.object(sync, 'request', return_value={'data': {'tmp_download_urls': [invalid]}}) as request, patch.object(sync.time, 'sleep'):
+            with self.assertRaisesRegex(RuntimeError, 'Missing media URL for 2 of 2 attachments after 4 attempts'):
                 sync.refresh_media_urls(['a', 'b'], 'secret')
+        self.assertEqual(request.call_count, 4)
+
+    def test_partial_media_response_retries_only_missing_or_invalid_links(self):
+        cover = {'file_token': 'cover', 'tmp_download_url': 'https://example.com/cover'}
+        reference = {'file_token': 'reference', 'tmp_download_url': 'https://example.com/reference'}
+        proof = {'file_token': 'proof', 'tmp_download_url': 'https://example.com/proof'}
+        responses = [
+            [cover, dict(reference, tmp_download_url='http://example.com/reference')],
+            [reference],
+            [proof],
+        ]
+        with patch.object(sync, 'request', side_effect=[{'data': {'tmp_download_urls': items}} for items in responses]) as request, patch.object(sync.time, 'sleep') as sleep:
+            result = sync.refresh_media_urls(['cover', 'reference', 'proof'], 'secret')
+        self.assertEqual(result, {item['file_token']: item['tmp_download_url'] for item in [cover, reference, proof]})
+        self.assertEqual([call.kwargs['params']['file_tokens'] for call in request.call_args_list],
+                         [['cover', 'reference', 'proof'], ['reference', 'proof'], ['proof']])
+        self.assertIs(request.call_args_list[0].kwargs['gate'], request.call_args_list[2].kwargs['gate'])
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [1, 2])
 
     def test_shared_gate_spaces_request_starts(self):
         now = [10.0]
